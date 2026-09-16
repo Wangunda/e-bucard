@@ -32,18 +32,12 @@ export default async function Home() {
         >
           Create your card
         </Link>
-        <a
-          href="https://github.com"
-          className="rounded-md border border-border px-5 py-2.5 font-medium text-foreground hover:bg-card transition-colors"
-        >
-          View source (MIT)
-        </a>
       </div>
 
       <dl className="mt-16 grid w-full max-w-2xl grid-cols-1 gap-4 text-left sm:grid-cols-3">
         <Feature
           title="No password"
-          body="Sign in with a magic link sent to your email. Nothing to remember, nothing to leak."
+          body="Sign in with a 6-digit code sent to your email. Nothing to remember, nothing to leak."
         />
         <Feature
           title="Scan to collect"

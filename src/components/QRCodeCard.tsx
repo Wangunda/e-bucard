@@ -2,15 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { cardUrl } from "@/lib/utils";
+import { useOrigin } from "@/lib/useOrigin";
 
 export default function QRCodeCard({ slug }: { slug: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [copied, setCopied] = useState(false);
-  const url = cardUrl(slug);
+  // "" on the server and the first client render, then the real origin once
+  // mounted in the browser — avoids a hydration mismatch.
+  const origin = useOrigin();
+  const url = origin ? `${origin}/c/${slug}` : "";
 
   useEffect(() => {
-    if (!canvasRef.current) return;
+    if (!canvasRef.current || !url) return;
     QRCode.toCanvas(canvasRef.current, url, {
       width: 220,
       margin: 1,
@@ -31,10 +34,11 @@ export default function QRCodeCard({ slug }: { slug: string }) {
   return (
     <div className="rounded-lg border border-border bg-card p-6 flex flex-col items-center gap-4">
       <canvas ref={canvasRef} className="rounded-md" />
-      <p className="text-xs text-muted break-all text-center">{url}</p>
+      <p className="text-xs text-muted break-all text-center min-h-[1em]">{url}</p>
       <button
         onClick={handleCopy}
-        className="text-sm rounded-md border border-border px-3 py-1.5 hover:bg-background transition-colors"
+        disabled={!url}
+        className="text-sm rounded-md border border-border px-3 py-1.5 hover:bg-background transition-colors disabled:opacity-50"
       >
         {copied ? "Copied!" : "Copy link"}
       </button>

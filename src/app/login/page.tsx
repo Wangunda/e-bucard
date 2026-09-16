@@ -1,27 +1,47 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
-import { getSiteUrl } from "@/lib/utils";
+
+type Step = "email" | "code";
 
 export default function LoginPage() {
+  const router = useRouter();
+  const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
-    "idle"
-  );
+  const [code, setCode] = useState("");
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSendCode(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setStatus("sending");
+    setStatus("loading");
     setErrorMessage("");
 
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await supabase.auth.signInWithOtp({ email });
+
+    if (error) {
+      setStatus("error");
+      setErrorMessage(error.message);
+      return;
+    }
+
+    setStatus("idle");
+    setStep("code");
+  }
+
+  async function handleVerifyCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setStatus("loading");
+    setErrorMessage("");
+
+    const supabase = createClient();
+    const { error } = await supabase.auth.verifyOtp({
       email,
-      options: {
-        emailRedirectTo: `${getSiteUrl()}/auth/callback`,
-      },
+      token: code,
+      type: "email",
     });
 
     if (error) {
@@ -30,7 +50,8 @@ export default function LoginPage() {
       return;
     }
 
-    setStatus("sent");
+    router.push("/dashboard");
+    router.refresh();
   }
 
   return (
@@ -38,16 +59,13 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <h1 className="text-2xl font-bold text-center">Sign in to e-bucard</h1>
         <p className="mt-2 text-center text-sm text-muted">
-          No password needed. We&apos;ll email you a magic link.
+          {step === "email"
+            ? "No password needed. We'll email you a 6-digit code."
+            : `Enter the code sent to ${email}.`}
         </p>
 
-        {status === "sent" ? (
-          <div className="mt-8 rounded-lg border border-border bg-card p-4 text-center text-sm">
-            Check <span className="font-medium">{email}</span> for a sign-in
-            link. You can close this tab.
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="mt-8 space-y-3">
+        {step === "email" ? (
+          <form onSubmit={handleSendCode} className="mt-8 space-y-3">
             <label htmlFor="email" className="sr-only">
               Email address
             </label>
@@ -63,14 +81,53 @@ export default function LoginPage() {
             />
             <button
               type="submit"
-              disabled={status === "sending"}
+              disabled={status === "loading"}
               className="w-full rounded-md bg-brand px-3 py-2.5 font-medium text-brand-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
             >
-              {status === "sending" ? "Sending link…" : "Send magic link"}
+              {status === "loading" ? "Sending code…" : "Send code"}
             </button>
             {status === "error" && (
               <p className="text-sm text-red-600">{errorMessage}</p>
             )}
+          </form>
+        ) : (
+          <form onSubmit={handleVerifyCode} className="mt-8 space-y-3">
+            <label htmlFor="code" className="sr-only">
+              6-digit code
+            </label>
+            <input
+              id="code"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+              placeholder="123456"
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              className="w-full rounded-md border border-border bg-card px-3 py-2.5 text-center text-lg tracking-widest outline-none focus:border-brand"
+            />
+            <button
+              type="submit"
+              disabled={status === "loading"}
+              className="w-full rounded-md bg-brand px-3 py-2.5 font-medium text-brand-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
+            >
+              {status === "loading" ? "Verifying…" : "Verify and sign in"}
+            </button>
+            {status === "error" && (
+              <p className="text-sm text-red-600">{errorMessage}</p>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setStep("email");
+                setCode("");
+                setStatus("idle");
+                setErrorMessage("");
+              }}
+              className="w-full text-sm text-muted hover:text-foreground transition-colors"
+            >
+              Use a different email
+            </button>
           </form>
         )}
       </div>

@@ -1,14 +1,3 @@
-export function getSiteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(
-    /\/$/,
-    ""
-  );
-}
-
-export function cardUrl(slug: string) {
-  return `${getSiteUrl()}/c/${slug}`;
-}
-
 export function extractSlug(decodedText: string) {
   const trimmed = decodedText.trim();
 
