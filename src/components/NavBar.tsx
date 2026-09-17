@@ -41,17 +41,22 @@ export default async function NavBar() {
         </Link>
 
         <div className="flex items-center gap-1">
+          {user && (
+            <nav className="mr-1 flex items-center gap-4 text-sm">
+              <Link href="/dashboard" className="text-muted hover:text-foreground transition-colors">
+                {dict.nav.myCard}
+              </Link>
+              <Link href="/scan" className="text-muted hover:text-foreground transition-colors">
+                {dict.nav.scan}
+              </Link>
+            </nav>
+          )}
+
           <LanguageSwitcher />
 
           <nav className="ml-2 hidden items-center gap-4 text-sm sm:flex">
             {user ? (
               <>
-                <Link href="/dashboard" className="text-muted hover:text-foreground transition-colors">
-                  {dict.nav.myCard}
-                </Link>
-                <Link href="/scan" className="text-muted hover:text-foreground transition-colors">
-                  {dict.nav.scan}
-                </Link>
                 <Link href="/connections" className="text-muted hover:text-foreground transition-colors">
                   {dict.nav.connections}
                 </Link>

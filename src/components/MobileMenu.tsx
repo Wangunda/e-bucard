@@ -35,12 +35,6 @@ export default function MobileMenu({ loggedIn }: { loggedIn: boolean }) {
         <div className="absolute right-0 top-full z-50 mt-1 w-44 rounded-md border border-border bg-card py-1 text-sm shadow-lg">
           {loggedIn ? (
             <>
-              <MenuLink href="/dashboard" onClick={() => setOpen(false)}>
-                {dict.nav.myCard}
-              </MenuLink>
-              <MenuLink href="/scan" onClick={() => setOpen(false)}>
-                {dict.nav.scan}
-              </MenuLink>
               <MenuLink href="/connections" onClick={() => setOpen(false)}>
                 {dict.nav.connections}
               </MenuLink>
