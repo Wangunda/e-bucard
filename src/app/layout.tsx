@@ -44,6 +44,9 @@ export const metadata: Metadata = {
     title: "e-bucard — Free virtual business cards",
     description,
   },
+  verification: {
+    google: "fPOJFEHeOvMXGCzHC9D78_l7ireq-nqIEteyw6jAkN0",
+  },
 };
 
 export const viewport: Viewport = {
