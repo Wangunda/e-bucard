@@ -3,6 +3,8 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import NavBar from "@/components/NavBar";
 import SetupBanner from "@/components/SetupBanner";
+import Footer from "@/components/Footer";
+import CookieConsent from "@/components/CookieConsent";
 import PWARegister from "@/components/PWARegister";
 import { SITE_URL } from "@/lib/utils";
 
@@ -63,6 +65,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <NavBar />
         <SetupBanner />
         <main className="flex-1 flex flex-col">{children}</main>
+        <Footer />
+        <CookieConsent />
         <PWARegister />
       </body>
     </html>

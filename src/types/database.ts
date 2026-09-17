@@ -9,6 +9,7 @@ export type Profile = {
   linkedin: string | null;
   twitter: string | null;
   qr_slug: string;
+  consented_at: string | null;
   created_at: string;
   updated_at: string;
 };

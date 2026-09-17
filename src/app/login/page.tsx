@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 type Step = "email" | "code";
@@ -11,6 +12,7 @@ export default function LoginPage() {
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
@@ -38,7 +40,7 @@ export default function LoginPage() {
     setErrorMessage("");
 
     const supabase = createClient();
-    const { error } = await supabase.auth.verifyOtp({
+    const { data, error } = await supabase.auth.verifyOtp({
       email,
       token: code,
       type: "email",
@@ -50,12 +52,26 @@ export default function LoginPage() {
       return;
     }
 
+    if (data.user) {
+      await supabase
+        .from("profiles")
+        .update({ consented_at: new Date().toISOString() })
+        .eq("id", data.user.id);
+    }
+
     router.push("/dashboard");
     router.refresh();
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center px-4 py-16">
+    <div className="relative flex-1 flex items-center justify-center px-4 py-16">
+      <Link
+        href="/"
+        className="absolute left-4 top-4 flex items-center gap-1 text-sm text-muted hover:text-foreground transition-colors"
+      >
+        ← Back
+      </Link>
+
       <div className="w-full max-w-sm">
         <h1 className="text-2xl font-bold text-center">Sign in to e-bucard</h1>
         <p className="mt-2 text-center text-sm text-muted">
@@ -79,9 +95,32 @@ export default function LoginPage() {
               onChange={(event) => setEmail(event.target.value)}
               className="w-full rounded-md border border-border bg-card px-3 py-2.5 outline-none focus:border-brand"
             />
+
+            <label className="flex items-start gap-2 text-sm text-muted">
+              <input
+                type="checkbox"
+                required
+                checked={agreed}
+                onChange={(event) => setAgreed(event.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-brand"
+              />
+              <span>
+                I agree to the{" "}
+                <Link href="/terms" className="text-brand hover:underline">
+                  Terms
+                </Link>{" "}
+                and{" "}
+                <Link href="/privacy" className="text-brand hover:underline">
+                  Privacy Policy
+                </Link>
+                , and consent to my data being captured, stored, and used as
+                described.
+              </span>
+            </label>
+
             <button
               type="submit"
-              disabled={status === "loading"}
+              disabled={status === "loading" || !agreed}
               className="w-full rounded-md bg-brand px-3 py-2.5 font-medium text-brand-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
             >
               {status === "loading" ? "Sending code…" : "Send code"}

@@ -17,9 +17,13 @@ create table if not exists public.profiles (
   linkedin text,
   twitter text,
   qr_slug text not null unique default encode(gen_random_bytes(6), 'hex'),
+  consented_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+-- Migration for existing projects created before this column existed.
+alter table public.profiles add column if not exists consented_at timestamptz;
 
 create index if not exists profiles_qr_slug_idx on public.profiles (qr_slug);
 

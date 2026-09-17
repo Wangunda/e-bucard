@@ -39,15 +39,23 @@ export default async function NavBar() {
               <Link href="/connections" className="text-muted hover:text-foreground transition-colors">
                 Connections
               </Link>
+              <Link href="/support" className="text-muted hover:text-foreground transition-colors">
+                Support
+              </Link>
               <SignOutButton />
             </>
           ) : (
-            <Link
-              href="/login"
-              className="rounded-md bg-brand px-3 py-1.5 font-medium text-brand-foreground hover:opacity-90 transition-opacity"
-            >
-              Sign in
-            </Link>
+            <>
+              <Link href="/support" className="text-muted hover:text-foreground transition-colors">
+                Support
+              </Link>
+              <Link
+                href="/login"
+                className="rounded-md bg-brand px-3 py-1.5 font-medium text-brand-foreground hover:opacity-90 transition-opacity"
+              >
+                Sign in
+              </Link>
+            </>
           )}
         </nav>
       </div>
