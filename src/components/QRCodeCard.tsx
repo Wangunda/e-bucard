@@ -3,8 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useOrigin } from "@/lib/useOrigin";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 export default function QRCodeCard({ slug }: { slug: string }) {
+  const { dict } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [copied, setCopied] = useState(false);
   // "" on the server and the first client render, then the real origin once
@@ -40,7 +42,7 @@ export default function QRCodeCard({ slug }: { slug: string }) {
         disabled={!url}
         className="text-sm rounded-md border border-border px-3 py-1.5 hover:bg-background transition-colors disabled:opacity-50"
       >
-        {copied ? "Copied!" : "Copy link"}
+        {copied ? dict.dashboard.copied : dict.dashboard.copyLink}
       </button>
     </div>
   );

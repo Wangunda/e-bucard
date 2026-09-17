@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 const STORAGE_KEY = "e-bucard-cookie-consent";
 
@@ -23,6 +24,7 @@ function getServerSnapshot() {
 }
 
 export default function CookieConsent() {
+  const { dict } = useI18n();
   // "unavailable" on the server and the first client render (so nothing
   // flashes before hydration); the real stored choice once mounted.
   const consent = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
@@ -42,24 +44,24 @@ export default function CookieConsent() {
     <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card px-4 py-4 shadow-lg">
       <div className="mx-auto flex max-w-3xl flex-col items-center gap-3 sm:flex-row sm:justify-between">
         <p className="text-sm text-muted text-center sm:text-left">
-          We use essential cookies to keep you signed in. See our{" "}
+          {dict.cookie.messagePrefix}{" "}
           <Link href="/privacy" className="text-brand hover:underline">
-            Privacy Policy
+            {dict.footer.privacy}
           </Link>{" "}
-          for details.
+          {dict.cookie.messageSuffix}
         </p>
         <div className="flex shrink-0 gap-2">
           <button
             onClick={() => choose("declined")}
             className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-background transition-colors"
           >
-            Decline All
+            {dict.cookie.decline}
           </button>
           <button
             onClick={() => choose("accepted")}
             className="rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-brand-foreground hover:opacity-90 transition-opacity"
           >
-            Accept All
+            {dict.cookie.accept}
           </button>
         </div>
       </div>

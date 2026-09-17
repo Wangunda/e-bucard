@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getDictionary } from "@/lib/i18n/server";
 import SignOutButton from "@/components/SignOutButton";
+import LanguageSwitcher from "@/components/LanguageSwitcher";
+import MobileMenu from "@/components/MobileMenu";
 
 async function getUser() {
   const supabase = await createClient();
@@ -13,51 +16,73 @@ async function getUser() {
 
 export default async function NavBar() {
   const user = isSupabaseConfigured ? await getUser() : null;
+  const { dict } = await getDictionary();
 
   return (
     <header className="border-b border-border bg-card">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 font-semibold text-lg">
+        <Link
+          href="/"
+          className={`flex font-semibold ${
+            user
+              ? "flex-col items-center gap-0.5 text-center sm:flex-row sm:gap-2 sm:text-left"
+              : "flex-row items-center gap-2"
+          }`}
+        >
           <span
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md bg-brand text-brand-foreground text-sm font-bold"
+            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-brand text-brand-foreground text-sm font-bold"
             aria-hidden
           >
             eB
           </span>
-          e-bucard
+          <span className={user ? "text-[10px] leading-none sm:text-lg" : "text-lg"}>
+            e-bucard
+          </span>
         </Link>
 
-        <nav className="flex items-center gap-4 text-sm">
-          {user ? (
-            <>
-              <Link href="/dashboard" className="text-muted hover:text-foreground transition-colors">
-                My card
-              </Link>
-              <Link href="/scan" className="text-muted hover:text-foreground transition-colors">
-                Scan
-              </Link>
-              <Link href="/connections" className="text-muted hover:text-foreground transition-colors">
-                Connections
-              </Link>
-              <Link href="/support" className="text-muted hover:text-foreground transition-colors">
-                Support
-              </Link>
-              <SignOutButton />
-            </>
-          ) : (
-            <>
-              <Link href="/support" className="text-muted hover:text-foreground transition-colors">
-                Support
-              </Link>
-              <Link
-                href="/login"
-                className="rounded-md bg-brand px-3 py-1.5 font-medium text-brand-foreground hover:opacity-90 transition-opacity"
-              >
-                Sign in
-              </Link>
-            </>
+        <div className="flex items-center gap-1">
+          <LanguageSwitcher />
+
+          <nav className="ml-2 hidden items-center gap-4 text-sm sm:flex">
+            {user ? (
+              <>
+                <Link href="/dashboard" className="text-muted hover:text-foreground transition-colors">
+                  {dict.nav.myCard}
+                </Link>
+                <Link href="/scan" className="text-muted hover:text-foreground transition-colors">
+                  {dict.nav.scan}
+                </Link>
+                <Link href="/connections" className="text-muted hover:text-foreground transition-colors">
+                  {dict.nav.connections}
+                </Link>
+                <SignOutButton />
+              </>
+            ) : (
+              <>
+                <Link href="/support" className="text-muted hover:text-foreground transition-colors">
+                  {dict.nav.support}
+                </Link>
+                <Link
+                  href="/login"
+                  className="rounded-md bg-brand px-3 py-1.5 font-medium text-brand-foreground hover:opacity-90 transition-opacity"
+                >
+                  {dict.nav.signIn}
+                </Link>
+              </>
+            )}
+          </nav>
+
+          {!user && (
+            <Link
+              href="/login"
+              className="rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-brand-foreground hover:opacity-90 transition-opacity sm:hidden"
+            >
+              {dict.nav.signIn}
+            </Link>
           )}
-        </nav>
+
+          <MobileMenu loggedIn={Boolean(user)} />
+        </div>
       </div>
     </header>
   );

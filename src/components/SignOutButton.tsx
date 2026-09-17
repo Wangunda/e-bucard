@@ -3,9 +3,11 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 export default function SignOutButton() {
   const router = useRouter();
+  const { dict } = useI18n();
   const [loading, setLoading] = useState(false);
 
   async function handleSignOut() {
@@ -22,7 +24,7 @@ export default function SignOutButton() {
       disabled={loading}
       className="text-sm text-muted hover:text-foreground transition-colors disabled:opacity-50"
     >
-      {loading ? "Signing out…" : "Sign out"}
+      {loading ? dict.nav.signingOut : dict.nav.signOut}
     </button>
   );
 }

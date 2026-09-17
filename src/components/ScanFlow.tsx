@@ -4,6 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { extractSlug } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import Scanner from "@/components/Scanner";
 import CardPreview from "@/components/CardPreview";
 import type { Profile } from "@/types/database";
@@ -19,6 +20,7 @@ type FlowState =
   | "error";
 
 export default function ScanFlow({ userId }: { userId: string }) {
+  const { dict } = useI18n();
   const [state, setState] = useState<FlowState>("scanning");
   const [profile, setProfile] = useState<Profile | null>(null);
   const [note, setNote] = useState("");
@@ -106,39 +108,38 @@ export default function ScanFlow({ userId }: { userId: string }) {
 
       {state === "scanning" && (
         <p className="text-sm text-muted text-center max-w-sm">
-          Point your camera at someone&apos;s e-bucard QR code to save their
-          card.
+          {dict.scan.instructions}
         </p>
       )}
 
       {state === "loading" && (
-        <p className="text-sm text-muted">Looking up card…</p>
+        <p className="text-sm text-muted">{dict.scan.lookingUp}</p>
       )}
 
       {state === "not-found" && (
         <StatusCard
           tone="error"
-          title="Invalid or expired code"
-          body="That doesn't look like an e-bucard QR code."
-          action={<RetryButton onClick={reset} />}
+          title={dict.scan.notFoundTitle}
+          body={dict.scan.notFoundBody}
+          action={<RetryButton onClick={reset} label={dict.scan.scanAgain} />}
         />
       )}
 
       {state === "error" && (
         <StatusCard
           tone="error"
-          title="Couldn't save that card"
+          title={dict.scan.errorTitle}
           body={errorMessage}
-          action={<RetryButton onClick={reset} />}
+          action={<RetryButton onClick={reset} label={dict.scan.scanAgain} />}
         />
       )}
 
       {state === "own-card" && profile && (
         <StatusCard
           tone="neutral"
-          title="That's your own card"
-          body="Ask the other person to scan yours, or scan someone else's code."
-          action={<RetryButton onClick={reset} />}
+          title={dict.scan.ownCardTitle}
+          body={dict.scan.ownCardBody}
+          action={<RetryButton onClick={reset} label={dict.scan.scanAgain} />}
         />
       )}
 
@@ -147,17 +148,17 @@ export default function ScanFlow({ userId }: { userId: string }) {
           <CardPreview profile={profile} />
           <StatusCard
             tone="neutral"
-            title="Already saved"
-            body="This card is already in your connections."
+            title={dict.scan.alreadySavedTitle}
+            body={dict.scan.alreadySavedBody}
             action={
               <div className="flex gap-2">
                 <Link
                   href="/connections"
                   className="rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-brand-foreground hover:opacity-90"
                 >
-                  View connections
+                  {dict.scan.viewConnections}
                 </Link>
-                <RetryButton onClick={reset} label="Scan another" />
+                <RetryButton onClick={reset} label={dict.scan.scanAnother} />
               </div>
             }
           />
@@ -170,25 +171,25 @@ export default function ScanFlow({ userId }: { userId: string }) {
           <div className="rounded-lg border border-border bg-card p-4 space-y-3">
             <div>
               <label htmlFor="met_at" className="block text-sm font-medium mb-1">
-                Where did you meet? (optional)
+                {dict.scan.metAtLabel}
               </label>
               <input
                 id="met_at"
                 value={metAt}
                 onChange={(e) => setMetAt(e.target.value)}
-                placeholder="World Health Expo 2026"
+                placeholder={dict.scan.metAtPlaceholder}
                 className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-brand"
               />
             </div>
             <div>
               <label htmlFor="note" className="block text-sm font-medium mb-1">
-                Note (optional)
+                {dict.scan.noteLabel}
               </label>
               <input
                 id="note"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="Follow up about partnership"
+                placeholder={dict.scan.notePlaceholder}
                 className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm outline-none focus:border-brand"
               />
             </div>
@@ -197,9 +198,9 @@ export default function ScanFlow({ userId }: { userId: string }) {
                 onClick={handleSave}
                 className="rounded-md bg-brand px-4 py-2 text-sm font-medium text-brand-foreground hover:opacity-90"
               >
-                Save contact
+                {dict.scan.saveContact}
               </button>
-              <RetryButton onClick={reset} label="Cancel" />
+              <RetryButton onClick={reset} label={dict.scan.cancel} />
             </div>
           </div>
         </div>
@@ -210,17 +211,17 @@ export default function ScanFlow({ userId }: { userId: string }) {
           <CardPreview profile={profile} />
           <StatusCard
             tone="success"
-            title="Card saved"
-            body="Visible forever in your collected cards."
+            title={dict.scan.savedTitle}
+            body={dict.scan.savedBody}
             action={
               <div className="flex gap-2">
                 <Link
                   href="/connections"
                   className="rounded-md bg-brand px-3 py-1.5 text-sm font-medium text-brand-foreground hover:opacity-90"
                 >
-                  View connections
+                  {dict.scan.viewConnections}
                 </Link>
-                <RetryButton onClick={reset} label="Scan another" />
+                <RetryButton onClick={reset} label={dict.scan.scanAnother} />
               </div>
             }
           />

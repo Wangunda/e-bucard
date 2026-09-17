@@ -4,11 +4,13 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 type Step = "email" | "code";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { dict } = useI18n();
   const [step, setStep] = useState<Step>("email");
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
@@ -69,15 +71,15 @@ export default function LoginPage() {
         href="/"
         className="absolute left-4 top-4 flex items-center gap-1 text-sm text-muted hover:text-foreground transition-colors"
       >
-        ← Back
+        ← {dict.login.back}
       </Link>
 
       <div className="w-full max-w-sm">
-        <h1 className="text-2xl font-bold text-center">Sign in to e-bucard</h1>
+        <h1 className="text-2xl font-bold text-center">{dict.login.heading}</h1>
         <p className="mt-2 text-center text-sm text-muted">
           {step === "email"
-            ? "No password needed. We'll email you a 6-digit code."
-            : `Enter the code sent to ${email}.`}
+            ? dict.login.subEmail
+            : `${dict.login.subCodePrefix} ${email}.`}
         </p>
 
         {step === "email" ? (
@@ -90,7 +92,7 @@ export default function LoginPage() {
               type="email"
               required
               autoComplete="email"
-              placeholder="you@example.com"
+              placeholder={dict.login.emailPlaceholder}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
               className="w-full rounded-md border border-border bg-card px-3 py-2.5 outline-none focus:border-brand"
@@ -105,16 +107,15 @@ export default function LoginPage() {
                 className="mt-0.5 h-4 w-4 shrink-0 rounded border-border accent-brand"
               />
               <span>
-                I agree to the{" "}
+                {dict.login.consentPrefix}{" "}
                 <Link href="/terms" className="text-brand hover:underline">
-                  Terms
+                  {dict.login.termsLabel}
                 </Link>{" "}
-                and{" "}
+                {dict.login.consentAnd}{" "}
                 <Link href="/privacy" className="text-brand hover:underline">
-                  Privacy Policy
+                  {dict.login.privacyLabel}
                 </Link>
-                , and consent to my data being captured, stored, and used as
-                described.
+                , {dict.login.consentSuffix}
               </span>
             </label>
 
@@ -123,7 +124,7 @@ export default function LoginPage() {
               disabled={status === "loading" || !agreed}
               className="w-full rounded-md bg-brand px-3 py-2.5 font-medium text-brand-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
             >
-              {status === "loading" ? "Sending code…" : "Send code"}
+              {status === "loading" ? dict.login.sendingCode : dict.login.sendCode}
             </button>
             {status === "error" && (
               <p className="text-sm text-red-600">{errorMessage}</p>
@@ -140,7 +141,7 @@ export default function LoginPage() {
               inputMode="numeric"
               autoComplete="one-time-code"
               required
-              placeholder="123456"
+              placeholder={dict.login.codePlaceholder}
               value={code}
               onChange={(event) => setCode(event.target.value)}
               className="w-full rounded-md border border-border bg-card px-3 py-2.5 text-center text-lg tracking-widest outline-none focus:border-brand"
@@ -150,7 +151,7 @@ export default function LoginPage() {
               disabled={status === "loading"}
               className="w-full rounded-md bg-brand px-3 py-2.5 font-medium text-brand-foreground hover:opacity-90 transition-opacity disabled:opacity-50"
             >
-              {status === "loading" ? "Verifying…" : "Verify and sign in"}
+              {status === "loading" ? dict.login.verifying : dict.login.verify}
             </button>
             {status === "error" && (
               <p className="text-sm text-red-600">{errorMessage}</p>
@@ -165,7 +166,7 @@ export default function LoginPage() {
               }}
               className="w-full text-sm text-muted hover:text-foreground transition-colors"
             >
-              Use a different email
+              {dict.login.useDifferentEmail}
             </button>
           </form>
         )}

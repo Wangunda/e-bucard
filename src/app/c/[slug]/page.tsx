@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import CardPreview from "@/components/CardPreview";
 import type { Profile } from "@/types/database";
+import { getDictionary } from "@/lib/i18n/server";
 
 export default async function PublicCardPage({
   params,
@@ -23,14 +24,16 @@ export default async function PublicCardPage({
 
   if (!profile) notFound();
 
+  const { dict } = await getDictionary();
+
   return (
     <div className="flex-1 flex flex-col items-center px-4 py-10">
       <div className="w-full max-w-sm">
         <CardPreview profile={profile} />
         <p className="mt-6 text-center text-xs text-muted">
-          Want a card like this?{" "}
+          {dict.card.wantCardPrefix}{" "}
           <Link href="/login" className="text-brand hover:underline">
-            Create your own on e-bucard
+            {dict.card.cta}
           </Link>
         </p>
       </div>

@@ -1,16 +1,26 @@
+"use client";
+
 import { initials } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { Profile } from "@/types/database";
 
-const LINKS: Array<{ key: keyof Profile; label: string; href: (v: string) => string }> = [
-  { key: "phone", label: "Call", href: (v) => `tel:${v.replace(/\s+/g, "")}` },
-  { key: "email", label: "Email", href: (v) => `mailto:${v}` },
-  { key: "website", label: "Website", href: (v) => v },
-  { key: "linkedin", label: "LinkedIn", href: (v) => v },
-  { key: "twitter", label: "Twitter / X", href: (v) => v },
+type LinkKey = "phone" | "email" | "website" | "linkedin" | "twitter";
+
+const LINK_ORDER: Array<{
+  key: LinkKey;
+  dictKey: "call" | "email" | "website" | "linkedin" | "twitter";
+  href: (v: string) => string;
+}> = [
+  { key: "phone", dictKey: "call", href: (v) => `tel:${v.replace(/\s+/g, "")}` },
+  { key: "email", dictKey: "email", href: (v) => `mailto:${v}` },
+  { key: "website", dictKey: "website", href: (v) => v },
+  { key: "linkedin", dictKey: "linkedin", href: (v) => v },
+  { key: "twitter", dictKey: "twitter", href: (v) => v },
 ];
 
 export default function CardPreview({ profile }: { profile: Profile }) {
-  const name = profile.full_name || "Unnamed contact";
+  const { dict } = useI18n();
+  const name = profile.full_name || dict.card.unnamed;
 
   return (
     <div className="rounded-xl border border-border bg-card p-6">
@@ -29,7 +39,7 @@ export default function CardPreview({ profile }: { profile: Profile }) {
       </div>
 
       <ul className="mt-5 space-y-2 text-sm">
-        {LINKS.filter((link) => profile[link.key]).map((link) => {
+        {LINK_ORDER.filter((link) => profile[link.key]).map((link) => {
           const value = profile[link.key] as string;
           return (
             <li key={link.key}>
@@ -39,7 +49,7 @@ export default function CardPreview({ profile }: { profile: Profile }) {
                 rel="noreferrer"
                 className="flex items-center justify-between rounded-md border border-border px-3 py-2 hover:bg-background transition-colors"
               >
-                <span className="text-muted">{link.label}</span>
+                <span className="text-muted">{dict.card[link.dictKey]}</span>
                 <span className="truncate max-w-[60%] text-right">{value}</span>
               </a>
             </li>

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { getDictionary } from "@/lib/i18n/server";
 
 export default async function Home() {
   if (isSupabaseConfigured) {
@@ -12,41 +13,30 @@ export default async function Home() {
     if (user) redirect("/dashboard");
   }
 
+  const { dict } = await getDictionary();
+
   return (
     <div className="flex-1 flex flex-col items-center justify-center px-4 py-16 text-center">
       <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-brand text-brand-foreground text-2xl font-bold mb-6">
         eB
       </span>
       <h1 className="text-3xl sm:text-4xl font-bold tracking-tight max-w-lg">
-        Your business card, without the paper.
+        {dict.home.title}
       </h1>
-      <p className="mt-4 max-w-md text-muted">
-        Free, open-source, QR-code virtual business cards — built for Africa.
-        Create a digital card in minutes, scan anyone else&apos;s at an event,
-        and keep your whole network forever, on any device.
-      </p>
+      <p className="mt-4 max-w-md text-muted">{dict.home.subtitle}</p>
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/login"
           className="rounded-md bg-brand px-5 py-2.5 font-medium text-brand-foreground hover:opacity-90 transition-opacity"
         >
-          Create your card
+          {dict.home.cta}
         </Link>
       </div>
 
       <dl className="mt-16 grid w-full max-w-2xl grid-cols-1 gap-4 text-left sm:grid-cols-3">
-        <Feature
-          title="No password"
-          body="Sign in with a 6-digit code sent to your email. Nothing to remember, nothing to leak."
-        />
-        <Feature
-          title="Scan to collect"
-          body="Point your camera at someone's QR code at an expo and their card is saved to your account forever."
-        />
-        <Feature
-          title="Works everywhere"
-          body="Installable as a PWA. No app store, no dollar pricing, works on any modern phone browser."
-        />
+        {dict.home.features.map((feature) => (
+          <Feature key={feature.title} title={feature.title} body={feature.body} />
+        ))}
       </dl>
     </div>
   );

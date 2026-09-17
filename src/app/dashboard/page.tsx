@@ -5,6 +5,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import ProfileForm from "@/components/ProfileForm";
 import QRCodeCard from "@/components/QRCodeCard";
 import type { Profile } from "@/types/database";
+import { getDictionary } from "@/lib/i18n/server";
 
 export default async function DashboardPage() {
   if (!isSupabaseConfigured) {
@@ -45,15 +46,17 @@ export default async function DashboardPage() {
     );
   }
 
+  const { dict } = await getDictionary();
+
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">My card</h1>
+        <h1 className="text-2xl font-bold">{dict.dashboard.title}</h1>
         <Link
           href={`/c/${profile.qr_slug}`}
           className="text-sm text-brand hover:underline"
         >
-          View public card →
+          {dict.dashboard.viewPublicCard}
         </Link>
       </div>
 

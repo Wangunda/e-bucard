@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { initials } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 import type { ConnectionWithProfile } from "@/types/database";
 
 export default function ConnectionsList({
@@ -10,6 +11,7 @@ export default function ConnectionsList({
 }: {
   connections: ConnectionWithProfile[];
 }) {
+  const { dict } = useI18n();
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -33,11 +35,11 @@ export default function ConnectionsList({
   if (connections.length === 0) {
     return (
       <div className="rounded-lg border border-border bg-card p-8 text-center text-sm text-muted">
-        No cards collected yet.{" "}
+        {dict.connections.empty}{" "}
         <Link href="/scan" className="text-brand hover:underline">
-          Scan someone&apos;s QR code
+          {dict.connections.emptyCta}
         </Link>{" "}
-        to save your first contact.
+        {dict.connections.emptyCtaSuffix}
       </div>
     );
   }
@@ -46,7 +48,7 @@ export default function ConnectionsList({
     <div className="space-y-4">
       <input
         type="search"
-        placeholder="Search by name, company, or event…"
+        placeholder={dict.connections.searchPlaceholder}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         className="w-full rounded-md border border-border bg-card px-3 py-2 outline-none focus:border-brand"
@@ -54,7 +56,7 @@ export default function ConnectionsList({
 
       {filtered.length === 0 ? (
         <p className="text-sm text-muted text-center py-8">
-          No connections match &quot;{query}&quot;.
+          {dict.connections.noMatchPrefix} &quot;{query}&quot;.
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-lg border border-border bg-card overflow-hidden">
@@ -65,7 +67,7 @@ export default function ConnectionsList({
               </div>
               <div className="min-w-0 flex-1">
                 <p className="font-medium truncate">
-                  {connection.contact?.full_name || "Unnamed contact"}
+                  {connection.contact?.full_name || dict.connections.unnamed}
                 </p>
                 <p className="text-sm text-muted truncate">
                   {[connection.contact?.title, connection.contact?.company]
@@ -85,7 +87,7 @@ export default function ConnectionsList({
                   href={`/c/${connection.contact.qr_slug}`}
                   className="shrink-0 text-sm text-brand hover:underline"
                 >
-                  View
+                  {dict.connections.view}
                 </Link>
               )}
             </li>
