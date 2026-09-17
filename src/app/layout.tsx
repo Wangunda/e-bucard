@@ -4,6 +4,7 @@ import "./globals.css";
 import NavBar from "@/components/NavBar";
 import SetupBanner from "@/components/SetupBanner";
 import PWARegister from "@/components/PWARegister";
+import { SITE_URL } from "@/lib/utils";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -15,10 +16,13 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const description =
+  "Free, open-source, QR-code-based virtual business cards. Create your digital card, scan others' cards at events, and keep your network forever.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "e-bucard — Free virtual business cards",
-  description:
-    "Free, open-source, QR-code-based virtual business cards. Create your digital card, scan others' cards at events, and keep your network forever.",
+  description,
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
@@ -28,6 +32,17 @@ export const metadata: Metadata = {
   icons: {
     icon: "/icons/icon.svg",
     apple: "/icons/icon.svg",
+  },
+  openGraph: {
+    title: "e-bucard — Free virtual business cards",
+    description,
+    siteName: "e-bucard",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "e-bucard — Free virtual business cards",
+    description,
   },
 };
 

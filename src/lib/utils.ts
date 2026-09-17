@@ -1,3 +1,8 @@
+// Canonical production URL, used for SEO metadata (metadataBase, sitemap,
+// robots.txt) where a build-time constant is required. Update this if the
+// app moves to a custom domain.
+export const SITE_URL = "https://e-bucard.vercel.app";
+
 export function extractSlug(decodedText: string) {
   const trimmed = decodedText.trim();
 
