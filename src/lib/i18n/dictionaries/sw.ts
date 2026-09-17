@@ -10,6 +10,7 @@ const sw: Dictionary = {
     signOut: "Toka",
     signingOut: "Inatoka…",
     menu: "Menyu",
+    showQr: "Onyesha msimbo wangu wa QR",
   },
   home: {
     title: "Kadi yako ya biashara, bila karatasi.",
@@ -57,13 +58,18 @@ const sw: Dictionary = {
     saved: "Imehifadhiwa",
     copyLink: "Nakili kiungo",
     copied: "Imenakiliwa!",
+    avatarChange: "Badilisha picha",
+    avatarUploading: "Inapakia…",
+    avatarRemove: "Ondoa picha",
+    avatarInvalidType: "Tafadhali chagua faili la picha.",
+    avatarTooLarge: "Picha inapaswa kuwa chini ya 5MB.",
     fields: {
       fullName: { label: "Jina kamili", placeholder: "Jane Wanjiru" },
       title: { label: "Cheo", placeholder: "Meneja wa Bidhaa" },
       company: { label: "Kampuni", placeholder: "Acme Ltd" },
       phone: {
         label: "Simu (WhatsApp / M-Pesa)",
-        placeholder: "+254 7xx xxx xxx",
+        placeholder: "7xx xxx xxx",
       },
       email: { label: "Barua pepe", placeholder: "jane@acme.com" },
       website: { label: "Tovuti", placeholder: "https://acme.com" },

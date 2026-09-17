@@ -25,9 +25,18 @@ export default function CardPreview({ profile }: { profile: Profile }) {
   return (
     <div className="rounded-xl border border-border bg-card p-6">
       <div className="flex items-center gap-4">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-bold text-brand-foreground">
-          {initials(profile.full_name)}
-        </div>
+        {profile.avatar_url ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={profile.avatar_url}
+            alt=""
+            className="h-14 w-14 shrink-0 rounded-full object-cover"
+          />
+        ) : (
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-brand text-lg font-bold text-brand-foreground">
+            {initials(profile.full_name)}
+          </div>
+        )}
         <div>
           <h2 className="text-lg font-semibold leading-tight">{name}</h2>
           {(profile.title || profile.company) && (

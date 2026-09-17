@@ -62,9 +62,18 @@ export default function ConnectionsList({
         <ul className="divide-y divide-border rounded-lg border border-border bg-card overflow-hidden">
           {filtered.map((connection) => (
             <li key={connection.id} className="flex items-center gap-3 p-4">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-foreground">
-                {initials(connection.contact?.full_name)}
-              </div>
+              {connection.contact?.avatar_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={connection.contact.avatar_url}
+                  alt=""
+                  className="h-10 w-10 shrink-0 rounded-full object-cover"
+                />
+              ) : (
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-brand-foreground">
+                  {initials(connection.contact?.full_name)}
+                </div>
+              )}
               <div className="min-w-0 flex-1">
                 <p className="font-medium truncate">
                   {connection.contact?.full_name || dict.connections.unnamed}

@@ -4,6 +4,8 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import CountryPhoneInput from "@/components/CountryPhoneInput";
+import AvatarUpload from "@/components/AvatarUpload";
 import type { Profile } from "@/types/database";
 
 type EditableField =
@@ -50,6 +52,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
       FIELD_ORDER.map((f) => [f, profile[f] ?? ""])
     ) as Record<EditableField, string>
   );
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(profile.avatar_url);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">(
     "idle"
   );
@@ -63,7 +66,7 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
     const supabase = createClient();
     const { error } = await supabase
       .from("profiles")
-      .update(values)
+      .update({ ...values, avatar_url: avatarUrl })
       .eq("id", profile.id);
 
     if (error) {
@@ -79,6 +82,13 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <AvatarUpload
+        userId={profile.id}
+        fullName={values.full_name}
+        avatarUrl={avatarUrl}
+        onChange={setAvatarUrl}
+      />
+
       {FIELD_ORDER.map((field) => {
         const fieldDict = dict.dashboard.fields[FIELD_DICT_KEY[field]];
         return (
@@ -86,16 +96,26 @@ export default function ProfileForm({ profile }: { profile: Profile }) {
             <label htmlFor={field} className="block text-sm font-medium mb-1">
               {fieldDict.label}
             </label>
-            <input
-              id={field}
-              type={FIELD_TYPE[field] ?? "text"}
-              placeholder={fieldDict.placeholder}
-              value={values[field]}
-              onChange={(event) =>
-                setValues((prev) => ({ ...prev, [field]: event.target.value }))
-              }
-              className="w-full rounded-md border border-border bg-card px-3 py-2 outline-none focus:border-brand"
-            />
+            {field === "phone" ? (
+              <CountryPhoneInput
+                value={values.phone}
+                onChange={(value) =>
+                  setValues((prev) => ({ ...prev, phone: value }))
+                }
+                placeholder={fieldDict.placeholder}
+              />
+            ) : (
+              <input
+                id={field}
+                type={FIELD_TYPE[field] ?? "text"}
+                placeholder={fieldDict.placeholder}
+                value={values[field]}
+                onChange={(event) =>
+                  setValues((prev) => ({ ...prev, [field]: event.target.value }))
+                }
+                className="w-full rounded-md border border-border bg-card px-3 py-2 outline-none focus:border-brand"
+              />
+            )}
           </div>
         );
       })}

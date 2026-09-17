@@ -10,6 +10,7 @@ export type Profile = {
   twitter: string | null;
   qr_slug: string;
   consented_at: string | null;
+  avatar_url: string | null;
   created_at: string;
   updated_at: string;
 };

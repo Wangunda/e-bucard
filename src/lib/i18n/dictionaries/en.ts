@@ -8,6 +8,7 @@ const en = {
     signOut: "Sign out",
     signingOut: "Signing out…",
     menu: "Menu",
+    showQr: "Show my QR code",
   },
   home: {
     title: "Your business card, without the paper.",
@@ -55,13 +56,18 @@ const en = {
     saved: "Saved",
     copyLink: "Copy link",
     copied: "Copied!",
+    avatarChange: "Change photo",
+    avatarUploading: "Uploading…",
+    avatarRemove: "Remove photo",
+    avatarInvalidType: "Please choose an image file.",
+    avatarTooLarge: "Image must be smaller than 5MB.",
     fields: {
       fullName: { label: "Full name", placeholder: "Jane Wanjiru" },
       title: { label: "Title", placeholder: "Product Manager" },
       company: { label: "Company", placeholder: "Acme Ltd" },
       phone: {
-        label: "Phone (WhatsApp / M-Pesa)",
-        placeholder: "+254 7xx xxx xxx",
+        label: "Phone (WhatsApp or call)",
+        placeholder: "7xx xxx xxx",
       },
       email: { label: "Email", placeholder: "jane@acme.com" },
       website: { label: "Website", placeholder: "https://acme.com" },

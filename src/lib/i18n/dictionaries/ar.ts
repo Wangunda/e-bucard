@@ -10,6 +10,7 @@ const ar: Dictionary = {
     signOut: "تسجيل الخروج",
     signingOut: "جاري تسجيل الخروج…",
     menu: "القائمة",
+    showQr: "إظهار رمز QR الخاص بي",
   },
   home: {
     title: "بطاقتك الشخصية، بدون ورق.",
@@ -57,13 +58,18 @@ const ar: Dictionary = {
     saved: "تم الحفظ",
     copyLink: "نسخ الرابط",
     copied: "تم النسخ!",
+    avatarChange: "تغيير الصورة",
+    avatarUploading: "جارٍ الرفع…",
+    avatarRemove: "إزالة الصورة",
+    avatarInvalidType: "يرجى اختيار ملف صورة.",
+    avatarTooLarge: "يجب أن تكون الصورة أصغر من 5 ميجابايت.",
     fields: {
       fullName: { label: "الاسم الكامل", placeholder: "جين وانجيرو" },
       title: { label: "المسمى الوظيفي", placeholder: "مدير منتج" },
       company: { label: "الشركة", placeholder: "Acme Ltd" },
       phone: {
         label: "الهاتف (واتساب / إم-بيسا)",
-        placeholder: "+254 7xx xxx xxx",
+        placeholder: "7xx xxx xxx",
       },
       email: { label: "البريد الإلكتروني", placeholder: "jane@acme.com" },
       website: { label: "الموقع الإلكتروني", placeholder: "https://acme.com" },

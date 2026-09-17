@@ -4,18 +4,30 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getDictionary } from "@/lib/i18n/server";
 import SignOutButton from "@/components/SignOutButton";
 import LanguageSwitcher from "@/components/LanguageSwitcher";
+import HeaderQRButton from "@/components/HeaderQRButton";
 import MobileMenu from "@/components/MobileMenu";
 
-async function getUser() {
+async function getUserAndSlug() {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  return user;
+
+  if (!user) return { user: null, qrSlug: null };
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("qr_slug")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  return { user, qrSlug: profile?.qr_slug ?? null };
 }
 
 export default async function NavBar() {
-  const user = isSupabaseConfigured ? await getUser() : null;
+  const { user, qrSlug } = isSupabaseConfigured
+    ? await getUserAndSlug()
+    : { user: null, qrSlug: null };
   const { dict } = await getDictionary();
 
   return (
@@ -52,9 +64,7 @@ export default async function NavBar() {
             </nav>
           )}
 
-          <LanguageSwitcher />
-
-          <nav className="ml-2 hidden items-center gap-4 text-sm sm:flex">
+          <nav className="hidden items-center gap-4 text-sm sm:flex">
             {user ? (
               <>
                 <Link href="/connections" className="text-muted hover:text-foreground transition-colors">
@@ -85,6 +95,11 @@ export default async function NavBar() {
               {dict.nav.signIn}
             </Link>
           )}
+
+          <div className="ml-1 flex items-center gap-1">
+            {user && qrSlug && <HeaderQRButton slug={qrSlug} />}
+            <LanguageSwitcher />
+          </div>
 
           <MobileMenu loggedIn={Boolean(user)} />
         </div>

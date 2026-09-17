@@ -18,12 +18,14 @@ create table if not exists public.profiles (
   twitter text,
   qr_slug text not null unique default encode(gen_random_bytes(6), 'hex'),
   consented_at timestamptz,
+  avatar_url text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
--- Migration for existing projects created before this column existed.
+-- Migrations for existing projects created before these columns existed.
 alter table public.profiles add column if not exists consented_at timestamptz;
+alter table public.profiles add column if not exists avatar_url text;
 
 create index if not exists profiles_qr_slug_idx on public.profiles (qr_slug);
 
@@ -133,3 +135,30 @@ drop policy if exists "Users can delete their own connections" on public.connect
 create policy "Users can delete their own connections"
   on public.connections for delete
   using (auth.uid() = owner_id);
+
+-- ========== Storage: profile pictures (optional) ==========
+-- Creates a public "avatars" bucket. Each file is stored at "<user id>/avatar.<ext>",
+-- so RLS can restrict writes to the owner's own folder while reads stay public.
+insert into storage.buckets (id, name, public)
+values ('avatars', 'avatars', true)
+on conflict (id) do nothing;
+
+drop policy if exists "Avatar images are publicly readable" on storage.objects;
+create policy "Avatar images are publicly readable"
+  on storage.objects for select
+  using (bucket_id = 'avatars');
+
+drop policy if exists "Users can upload their own avatar" on storage.objects;
+create policy "Users can upload their own avatar"
+  on storage.objects for insert
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "Users can update their own avatar" on storage.objects;
+create policy "Users can update their own avatar"
+  on storage.objects for update
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "Users can delete their own avatar" on storage.objects;
+create policy "Users can delete their own avatar"
+  on storage.objects for delete
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);

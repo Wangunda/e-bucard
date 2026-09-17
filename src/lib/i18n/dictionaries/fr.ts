@@ -10,6 +10,7 @@ const fr: Dictionary = {
     signOut: "Se déconnecter",
     signingOut: "Déconnexion…",
     menu: "Menu",
+    showQr: "Afficher mon code QR",
   },
   home: {
     title: "Votre carte de visite, sans le papier.",
@@ -57,13 +58,18 @@ const fr: Dictionary = {
     saved: "Enregistré",
     copyLink: "Copier le lien",
     copied: "Copié !",
+    avatarChange: "Changer la photo",
+    avatarUploading: "Téléchargement…",
+    avatarRemove: "Retirer la photo",
+    avatarInvalidType: "Veuillez choisir un fichier image.",
+    avatarTooLarge: "L'image doit être inférieure à 5 Mo.",
     fields: {
       fullName: { label: "Nom complet", placeholder: "Jane Wanjiru" },
       title: { label: "Titre", placeholder: "Chef de produit" },
       company: { label: "Entreprise", placeholder: "Acme Ltd" },
       phone: {
         label: "Téléphone (WhatsApp / M-Pesa)",
-        placeholder: "+254 7xx xxx xxx",
+        placeholder: "7xx xxx xxx",
       },
       email: { label: "E-mail", placeholder: "jane@acme.com" },
       website: { label: "Site web", placeholder: "https://acme.com" },
